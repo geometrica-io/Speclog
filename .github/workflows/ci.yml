@@ -23,3 +23,21 @@ jobs:
         run: xvfb-run -a npm run test:ext
       - if: runner.os != 'Linux'
         run: npm run test:ext
+  # Runner images carry a recent git; the core tests also run against the git that distributions ship
+  # (Speclog supports git 2.31 and newer), so a git feature missing there fails here, not for users.
+  distro-git:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates && git --version
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -w @speclog/core

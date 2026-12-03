@@ -253,7 +253,15 @@ export async function readBlob(repo: string, ref: string, path: string, signal?:
 /** Fixed-string search in ref's tree. Exit 1 is "absent"; any other failure is 'error'. */
 export async function grepFixed(repo: string, ref: string, text: string, pathspec: string,
   signal?: AbortSignal): Promise<'found' | 'absent' | 'error'> {
-  const args = ['grep', '-q', '-F', '-e', text, '--end-of-options', ref, '--'];
+  // Older git grep (2.43, as Ubuntu 24.04 ships it) fails on --end-of-options ("unable to resolve
+  // revision"), so the revision is passed as a full hash instead: hex digits, never read as an option.
+  let commit = ref;
+  if (!isHexHash(ref)) {
+    const c = await resolveCommit(repo, ref, signal);
+    if (c.error || c.value === '') return 'error';
+    commit = c.value;
+  }
+  const args = ['grep', '-q', '-F', '-e', text, commit, '--'];
   if (pathspec) args.push(pathspec);
   const r = await runGit(repo, args, { signal });
   if (failure(r, 'git grep', [0, 1])) return 'error';

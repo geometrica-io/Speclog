@@ -357,6 +357,18 @@ describe('git repo queries', () => {
     expect(await grepFixed(r.dir, 'refs/heads/main', 'int a', 'src')).toBe('found');
   }, T);
 
+  it('grep: a revision that looks like an option is never passed as one', async () => {
+    const r = await repo();
+    await r.commit('init', { 'src/a.cpp': 'int a;' });
+    const out = path.join(r.dir, 'grep-output.txt');
+    expect(await grepFixed(r.dir, `--output=${out}`, 'int a', '')).toBe('error');
+    expect(await grepFixed(r.dir, '-O', 'int a', '')).toBe('error');
+    expect(fs.existsSync(out)).toBe(false);
+    // A full hash is used as given.
+    const head = (await resolveCommit(r.dir, 'refs/heads/main')).value;
+    expect(await grepFixed(r.dir, head, 'int a', 'src')).toBe('found');
+  }, T);
+
   it('list files returns blobs only', async () => {
     const r = await repo();
     await r.commit('tasks', { 'docs/tasks/a.md': 'a', 'docs/tasks/.since': 'x', 'docs/tasks/sub/b.md': 'b' });

@@ -17,6 +17,7 @@ several git repositories and verifies their status from git.
   user-configured agent command, writing the clipboard, and writing prompt files under
   `globalStorageUri/prompts/` (never inside a repository).
 - Every git call sets `GIT_TERMINAL_PROMPT=0`; use full ref names and `--end-of-options`.
+  `git grep` takes a full commit hash instead: older git grep (2.43) rejects `--end-of-options`.
 - LF line endings; short imperative commit messages; no `Co-Authored-By` line.
 
 ## Commands
