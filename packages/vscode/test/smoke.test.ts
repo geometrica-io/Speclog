@@ -142,6 +142,20 @@ export async function run(): Promise<void> {
   const betaLens = await lensTitles(path.join(betaDir, 'docs', 'tasks', 'b.md'));
   assert.deepStrictEqual(betaLens, ['Speclog: Not started', 'Send to agent']);
   console.log('ok - CodeLens shows the git status of task items and Send to agent');
+
+  // Diagnostics: a format issue typed into a task file shows as a warning before it is saved or committed.
+  const bUri = vscode.Uri.file(path.join(betaDir, 'docs', 'tasks', 'b.md'));
+  const bEditor = await vscode.window.showTextDocument(bUri);
+  assert.deepStrictEqual(vscode.languages.getDiagnostics(bUri), [], 'a clean task file has no diagnostics');
+  const edit = new vscode.WorkspaceEdit();
+  edit.insert(bUri, new vscode.Position(bEditor.document.lineCount, 0), '\n## B2 Typed\nstatus: nonsense\n');
+  assert.ok(await vscode.workspace.applyEdit(edit), 'the edit applies');
+  await waitFor('a Speclog diagnostic for the typed status', () => vscode.languages.getDiagnostics(bUri)
+    .some((d) => d.source === 'Speclog' && d.code === 'bad-status'));
+  await vscode.commands.executeCommand('workbench.action.files.revert');
+  await waitFor('the diagnostics to clear after the revert', () => vscode.languages.getDiagnostics(bUri).length === 0);
+  await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+  console.log('ok - format issues typed into a task file show as diagnostics');
   // The report tab covers the board, whose hidden webview stops taking messages: close it, show the board.
   const reportTabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.label === 'Speclog Report');
   await vscode.window.tabGroups.close(reportTabs);

@@ -10,6 +10,8 @@ All notable changes to Speclog are documented here. The format follows
   date, On branch with the branch name, Unverified, or the item's status) and **Send to agent**. Click the
   status to show the item in the Speclog panel. An item whose entry is not committed yet shows
   *not committed yet*. Setting: `speclog.codeLens.enabled`.
+- Format issues of task files (bad status, duplicate id, unknown field, ...) show as warnings in the
+  editor while you type. Setting: `speclog.diagnostics.enabled`.
 
 ## [0.1.3] - 2026-11-21 (pre-release)
 

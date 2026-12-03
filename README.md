@@ -163,6 +163,11 @@ item's other status. Click it to show the item in the Speclog panel; an item tha
 shows **not committed yet** until its file is committed. Turn the lenses off with
 `speclog.codeLens.enabled`.
 
+Format issues (a bad status, a duplicate id, an unknown field, ...) show as warnings on their line while
+you type, before the file is saved or committed. They are the issues the Attention list reports from git,
+read here from the editor's text; a Backlog.md id that another task file already uses is only found by the
+scan. Turn them off with `speclog.diagnostics.enabled`.
+
 ## Send to agent
 
 Select an open item and click **Send to agent** in the property table header (or right-click the item
@@ -216,6 +221,7 @@ template unless it contains `{guards}`.
 | `speclog.staleBranchDays` | `7` | A branch with unmerged task work older than this many days is listed under Attention (minimum 1). |
 | `speclog.branchDays` | `30` | Only unmerged branches with a commit in the last this many days are read; older branches add no items, show no On branch and no stale row. `0` reads all branches (slow with thousands of branches). Minimum 0. |
 | `speclog.codeLens.enabled` | `true` | Show each item's status from git (and Send to agent) above its heading in task files (see In the editor). |
+| `speclog.diagnostics.enabled` | `true` | Show format issues of task files as warnings in the editor while you type (see In the editor). |
 | `speclog.unverifiedDone` | `"unverified"` | How a hand-written "done" without a `Task:` commit is shown (see Statuses). |
 | `speclog.agent.target` | `"auto"` | Where Send to agent delivers the prompt: `auto`, `chat`, `terminal` or `clipboard` (see Send to agent). |
 | `speclog.agent.terminalCommand` | `["claude"]` | The `terminal` target's command: executable first (a name on `PATH` or an absolute path), then fixed arguments (for example `["claude", "--model", "opus"]`). Never split from a string. A per-machine setting (`machine-overridable`). |

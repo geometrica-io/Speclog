@@ -1,8 +1,10 @@
 // Items of one task file as the editor holds it, each matched to its status from git. Lines come from the
 // text being edited (the working tree), statuses only from the scanned workspace (read from git): an item
 // whose entry in this file is not in git yet has no resolved item.
-import { ADAPTERS } from './adapters';
+import { ADAPTERS, backlogMdAdapter } from './adapters';
+import type { SourceFile } from './adapters';
 import { itemFile } from './model';
+import type { ParseIssue } from './model';
 import { findItem } from './status';
 import type { CommitLink, ResolvedItem, Workspace } from './status';
 
@@ -47,4 +49,45 @@ export function editorItems(ws: Workspace, repoPath: string, relPath: string, te
       : undefined;
     return closing ? { ...x, resolved: r, closing } : { ...x, resolved: r };
   });
+}
+
+/** Backlog.md config files that set the statuses (or the folder) a Backlog.md task file is read with. */
+const BACKLOG_CONFIGS = ['backlog.config.yml', 'backlog/config.yml', 'backlog/config.yaml', '.backlog/config.yml', '.backlog/config.yaml'];
+
+/** Other files of the repository that reading relPath depends on (Backlog.md: its config files); [] for most. */
+export function contextPathsFor(relPath: string): string[] {
+  if (backlogMdAdapter.select([relPath]).length === 0) return [];
+  return BACKLOG_CONFIGS.filter((p) => p !== relPath);
+}
+
+/** True when relPath is a file other task files are read with (a Backlog.md config). */
+export function isContextFile(relPath: string): boolean {
+  return BACKLOG_CONFIGS.includes(relPath);
+}
+
+/**
+ * Format issues of text, read as file relPath (forward slashes), with context: the files contextPathsFor
+ * names, as far as they exist. Only issues of relPath itself; issues that need the other task files
+ * (a Backlog.md id defined in another file) are not found here.
+ */
+export function issuesInText(relPath: string, text: string, context: readonly SourceFile[] = []): ParseIssue[] {
+  const a = ADAPTERS.find((x) => x.select([relPath]).length > 0);
+  if (!a) return [];
+  const files = [{ path: relPath, text }, ...context.filter((f) => f.path !== relPath)];
+  const issues = a.parse(files).issues.filter((i) => i.path === relPath);
+  if (a !== backlogMdAdapter) return issues;
+  // Backlog.md reports a bad status on line 1: put it on the status line of the front matter.
+  const statusLine = frontMatterLine(text, 'status');
+  return issues.map((i) => (statusLine > 0 && i.line === 1 && i.kind === 'bad-status' ? { ...i, line: statusLine } : i));
+}
+
+/** 1-based line of "key:" inside the YAML front matter of text; 0 when absent. */
+function frontMatterLine(text: string, key: string): number {
+  const lines = text.split(/\r?\n/);
+  if (lines[0]?.trimEnd() !== '---') return 0;
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i].trimEnd() === '---') return 0;
+    if (lines[i].startsWith(`${key}:`)) return i + 1;
+  }
+  return 0;
 }

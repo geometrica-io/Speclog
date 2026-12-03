@@ -150,6 +150,21 @@ export function webviewStrings(): Strings {
   };
 }
 
+/** The label of a parse-issue kind (as the Attention list names it); the kind itself when unknown. */
+export function issueKindLabel(kind: string): string {
+  switch (kind) {
+    case 'syntax': return vscode.l10n.t('Syntax error');
+    case 'duplicate-id': return vscode.l10n.t('Duplicate id in file');
+    case 'unknown-field': return vscode.l10n.t('Unknown field');
+    case 'bad-status': return vscode.l10n.t('Bad status');
+    case 'missing-status': return vscode.l10n.t('Missing status');
+    case 'bad-date': return vscode.l10n.t('Bad date');
+    case 'bad-size': return vscode.l10n.t('Bad size');
+    case 'unsupported': return vscode.l10n.t('Unsupported configuration');
+    default: return kind;
+  }
+}
+
 /** Core labels shown in the tree (placeholders and catch-all branches). */
 export function translateCoreLabel(english: string): string {
   switch (english) {

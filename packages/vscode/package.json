@@ -172,6 +172,11 @@
           "default": true,
           "markdownDescription": "%config.codeLens.enabled%"
         },
+        "speclog.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.diagnostics.enabled%"
+        },
         "speclog.unverifiedDone": {
           "type": "string",
           "enum": [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { docsTasksAdapter } from '../src/adapters';
-import { editorItems, isTaskFile, itemsInText } from '../src/editorItems';
+import { contextPathsFor, isContextFile, editorItems, isTaskFile, issuesInText, itemsInText } from '../src/editorItems';
 import { resolveAll } from '../src/status';
 import type { CommitInfo } from '../src/git/repo';
 import type { Program } from '../src/model';
@@ -91,5 +91,31 @@ describe('editorItems', () => {
   });
   it('finds nothing for an unknown repository', () => {
     expect(editorItems(ws, '/r/Other', PATH, COMMITTED).every((x) => x.resolved === undefined)).toBe(true);
+  });
+});
+
+describe('issuesInText', () => {
+  it('reports format issues of the edited text on their lines', () => {
+    const text = '# A\n\n## A.1 One\nstatus: nonsense\ncolour: red\n\n## A.1 Again\nstatus: open\n';
+    expect(issuesInText(PATH, text).map((i) => [i.line, i.kind])).toEqual([[4, 'bad-status'], [5, 'unknown-field'], [7, 'duplicate-id']]);
+  });
+  it('reports nothing for a clean file or a file no adapter reads', () => {
+    expect(issuesInText(PATH, COMMITTED)).toEqual([]);
+    expect(issuesInText('docs/notes.md', '## x\nstatus: nonsense\n')).toEqual([]);
+  });
+  it('reads a Backlog.md task file with the statuses of its config, on the status line', () => {
+    const rel = 'backlog/tasks/task-7 - Seven.md';
+    const text = '---\nid: task-7\ntitle: Seven\nstatus: Review\n---\n';
+    expect(issuesInText(rel, text).map((i) => [i.line, i.kind])).toEqual([[4, 'bad-status']]);
+    const config = { path: 'backlog/config.yml', text: 'statuses: ["To Do", "Review", "Done"]\n' };
+    expect(issuesInText(rel, text, [config])).toEqual([]);
+    expect(contextPathsFor(rel)).toContain('backlog/config.yml');
+    expect(contextPathsFor(PATH)).toEqual([]);
+    expect(isContextFile('backlog/config.yml')).toBe(true);
+    expect(isContextFile(PATH)).toBe(false);
+  });
+  it('reports Spec Kit duplicate ids', () => {
+    const text = '# Tasks\n\n- [ ] T001 One\n- [ ] T001 Two\n';
+    expect(issuesInText('specs/001-x/tasks.md', text).map((i) => [i.line, i.kind])).toEqual([[4, 'duplicate-id']]);
   });
 });
