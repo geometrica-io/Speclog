@@ -1,6 +1,8 @@
 // Extension entry point: hosts the engine, registers commands and the activity-bar view.
 import * as vscode from 'vscode';
 import { cleanPromptFiles } from './agent';
+import { registerCodeLens } from './codeLens';
+import { TaskDiagnostics } from './diagnostics';
 import { registerCommands } from './commands';
 import { SpeclogHost } from './host';
 import { ReportPanel } from './reportPanel';
@@ -37,7 +39,7 @@ const emptyTree: vscode.TreeDataProvider<never> = {
 export function activate(context: vscode.ExtensionContext): SpeclogApi {
   const h = new SpeclogHost(context);
   host = h;
-  context.subscriptions.push(...registerCommands(context, h));
+  context.subscriptions.push(...registerCommands(context, h), ...registerCodeLens(h), new TaskDiagnostics(h));
   void cleanPromptFiles(context);
 
   // The activity-bar view only shows a welcome text with an Open button; showing it opens the panel.

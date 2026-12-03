@@ -47,3 +47,18 @@ export function expandRoots(raw: unknown, home: string, pathApi: path.PlatformPa
   }
   return out;
 }
+
+/**
+ * The repository (from repoPaths) that holds file, the innermost one for nested repositories, with the
+ * file's repo-relative path in forward slashes; undefined when none holds it. pathApi as for expandRoots.
+ */
+export function repoForFile(repoPaths: readonly string[], file: string,
+  pathApi: path.PlatformPath = path): { repoPath: string; rel: string } | undefined {
+  let best: { repoPath: string; rel: string } | undefined;
+  for (const repoPath of repoPaths) {
+    const rel = pathApi.relative(repoPath, file);
+    if (rel === '' || rel === '..' || rel.startsWith(`..${pathApi.sep}`) || pathApi.isAbsolute(rel)) continue;
+    if (!best || repoPath.length > best.repoPath.length) best = { repoPath, rel: rel.split(pathApi.sep).join('/') };
+  }
+  return best;
+}

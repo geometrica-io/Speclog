@@ -1,13 +1,26 @@
-// The status bar item: `$(checklist) Speclog: <done>/<total> · ⚠ <n> · ? <n>`; a click opens the panel.
+// The status bar item: `$(checklist) <active repository> <done>/<total> · ⚠ <n> · ? <n>`; a click opens the panel.
 import * as vscode from 'vscode';
 import { Summary } from './summary';
 
-/** `Speclog: <done>/<total>` + ` · ⚠ <n>` when Attention has rows + ` · ? <n>` when items are unverified. */
+/**
+ * `<repo> <done>/<total>` for the active repository, else `Speclog` (one total over many repositories means
+ * little), + ` · ⚠ <n>` when Attention has rows + ` · ? <n>` when items (of the active repository) are unverified.
+ */
 export function statusLabel(sum: Summary): string {
-  let t = vscode.l10n.t('Speclog: {0}/{1}', sum.done, sum.total);
+  let t = sum.active ? `${sum.active.name} ${sum.active.done}/${sum.active.total}` : 'Speclog';
   if (sum.attention > 0) t += ` · ⚠ ${sum.attention}`;
-  if (sum.unverified > 0) t += ` · ? ${sum.unverified}`;
+  const unverified = sum.active ? sum.active.unverified : sum.unverified;
+  if (unverified > 0) t += ` · ? ${unverified}`;
   return t;
+}
+
+function statusTooltip(sum: Summary): string {
+  const lines = [sum.active
+    ? vscode.l10n.t('Speclog: {0} done of {1} in {2}.', sum.active.done, sum.active.total, sum.active.name)
+    : vscode.l10n.t('Speclog: {0} done of {1} in {2} repositories.', sum.done, sum.total, sum.repos)];
+  if (sum.attention > 0) lines.push(vscode.l10n.t('Attention: {0}', sum.attention));
+  lines.push(vscode.l10n.t('Click to open the board.'));
+  return lines.join('\n');
 }
 
 export class SpeclogStatusBar implements vscode.Disposable {
@@ -29,7 +42,7 @@ export class SpeclogStatusBar implements vscode.Disposable {
 
   update(sum: Summary): void {
     this.item.text = `$(checklist) ${statusLabel(sum)}`;
-    this.item.tooltip = vscode.l10n.t('Speclog: {0} done of {1} in {2} repositories. Click to open.', sum.done, sum.total, sum.repos);
+    this.item.tooltip = statusTooltip(sum);
     this.item.backgroundColor = undefined;
   }
 

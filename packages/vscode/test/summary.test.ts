@@ -35,6 +35,10 @@ describe('summarize', () => {
     const snaps = [await buildSnapshot(info(a, 'a'), { today }), await buildSnapshot(info(b, 'b'), { today })];
     const s = summarize(state({ workspace: resolveAll(snaps, 'unverified') }));
     expect(s).toEqual({ repos: 2, done: 1, total: 3, unverified: 0, attention: 0 });
+    const ws = resolveAll(snaps, 'unverified');
+    expect(summarize(state({ workspace: ws }), a.dir).active).toEqual({ name: 'a', done: 1, total: 2, unverified: 0 });
+    expect(summarize(state({ workspace: ws }), b.dir).active).toEqual({ name: 'b', done: 0, total: 1, unverified: 0 });
+    expect(summarize(state({ workspace: ws }), '/nowhere').active).toBeUndefined();
   }, T);
 
   it('leaves unverified rows out of the Attention count', () => {

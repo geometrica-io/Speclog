@@ -1,7 +1,7 @@
 // openFile: only paths that stay inside the repository are opened.
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { clampLine, expandRoots, resolveInRepo } from '../src/files';
+import { clampLine, expandRoots, repoForFile, resolveInRepo } from '../src/files';
 
 const root = path.resolve('/work/repo');
 
@@ -71,5 +71,25 @@ describe('expandRoots', () => {
   it('POSIX: a leading / is absolute, a drive letter is not', () => {
     const p = path.posix;
     expect(expandRoots(['/srv/repos', '~/code', 'C:\\work', 'rel'], '/home/me', p)).toEqual(['/srv/repos', '/home/me/code']);
+  });
+});
+
+describe('repoForFile', () => {
+  it('gives the innermost repository and a forward-slash relative path', () => {
+    const repos = ['/w/a', '/w/a/nested', '/w/ab'];
+    expect(repoForFile(repos, '/w/a/docs/tasks/x.md', path.posix)).toEqual({ repoPath: '/w/a', rel: 'docs/tasks/x.md' });
+    expect(repoForFile(repos, '/w/a/nested/docs/tasks/x.md', path.posix))
+      .toEqual({ repoPath: '/w/a/nested', rel: 'docs/tasks/x.md' });
+    expect(repoForFile(repos, '/w/ab/x.md', path.posix)).toEqual({ repoPath: '/w/ab', rel: 'x.md' });
+  });
+  it('gives nothing for a file outside every repository, or a repository folder itself', () => {
+    expect(repoForFile(['/w/a'], '/w/b/x.md', path.posix)).toBeUndefined();
+    expect(repoForFile(['/w/a'], '/w/a', path.posix)).toBeUndefined();
+    expect(repoForFile([], '/w/a/x.md', path.posix)).toBeUndefined();
+  });
+  it('handles Windows paths', () => {
+    expect(repoForFile(['C:\\w\\a'], 'c:\\w\\a\\docs\\tasks\\x.md', path.win32))
+      .toEqual({ repoPath: 'C:\\w\\a', rel: 'docs/tasks/x.md' });
+    expect(repoForFile(['C:\\w\\a'], 'D:\\w\\a\\x.md', path.win32)).toBeUndefined();
   });
 });

@@ -18,6 +18,8 @@
   "config.fetch.intervalSeconds": "Seconds between two background fetches of a repository.",
   "config.branchDays": "Only unmerged branches with a commit in the last this-many days are read. Older branches are invisible to Speclog: they add no items, show no On branch and no stale-branch row. 0 reads every branch (slow in repositories with thousands of branches).",
   "config.staleBranchDays": "A branch with unmerged task work whose tip is older than this many days is listed under Attention.",
+  "config.codeLens.enabled": "Show each item's status from git (and **Send to agent**) above its heading in task files. An item whose entry is not committed yet shows *not committed yet*.",
+  "config.diagnostics.enabled": "Show format issues of task files (bad status, duplicate id, unknown field, ...) as warnings in the editor while you type. The Attention list reports the same issues from git.",
   "config.unverifiedDone": "How a `done` written by hand in Backlog.md or Spec Kit task files, without a `Task:` commit, is shown.",
   "config.unverifiedDone.unverified": "Shown as Unverified.",
   "config.unverifiedDone.done": "Shown as done, flagged and listed under Attention.",

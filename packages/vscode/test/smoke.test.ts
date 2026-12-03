@@ -56,7 +56,8 @@ export async function run(): Promise<void> {
     .some((t) => t.label === 'Speclog' && t.input instanceof vscode.TabInputWebview));
   console.log('ok - speclog.open opens the panel');
 
-  await waitFor('status bar "Speclog: 1/2"', () => api.getStatusText().includes('Speclog: 1/2'));
+  // Two repositories and no file editor yet: no active repository, so no single total.
+  await waitFor('status bar "$(checklist) Speclog"', () => api.getStatusText().startsWith('$(checklist) Speclog'));
   console.log(`ok - status bar: ${api.getStatusText()}`);
 
   await waitFor('the webview script to send "ready"', () => api.webviewReady());
@@ -128,6 +129,36 @@ export async function run(): Promise<void> {
   await waitFor('the report webview script to send "ready"', () => api.reportWebviewReady());
   await waitFor('a report of both sample repositories', () => api.lastReportRepoCount() === 2);
   console.log('ok - speclog.openReport opens the report tab, its script runs under the CSP, both repositories are computed');
+
+  // CodeLens: status from git above each item heading; Send to agent only for an item that can be sent.
+  const betaDir = vscode.workspace.workspaceFolders!.map((f) => f.uri.fsPath).find((p) => path.basename(p).startsWith('beta'))!;
+  const lensTitles = async (file: string) => {
+    const uri = vscode.Uri.file(file);
+    await vscode.workspace.openTextDocument(uri);
+    const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>('vscode.executeCodeLensProvider', uri, 10);
+    return (lenses ?? []).map((l) => l.command?.title ?? '');
+  };
+  const alphaLens = await lensTitles(path.join(alphaDir, 'docs', 'tasks', 'a.md'));
+  assert.ok(alphaLens.length === 1 && /^Speclog: Done in [0-9a-f]{7} on \d{4}-\d{2}-\d{2}$/.test(alphaLens[0]), alphaLens.join(' | '));
+  const betaLens = await lensTitles(path.join(betaDir, 'docs', 'tasks', 'b.md'));
+  assert.deepStrictEqual(betaLens, ['Speclog: Not started', 'Send to agent']);
+  console.log('ok - CodeLens shows the git status of task items and Send to agent');
+
+  // Diagnostics: a format issue typed into a task file shows as a warning before it is saved or committed.
+  const bUri = vscode.Uri.file(path.join(betaDir, 'docs', 'tasks', 'b.md'));
+  const bEditor = await vscode.window.showTextDocument(bUri);
+  await waitFor('the status bar to follow the editor to beta', () => /^\$\(checklist\) beta\S* 0\/1\b/.test(api.getStatusText()));
+  console.log(`ok - the status bar shows the active repository: ${api.getStatusText()}`);
+  assert.deepStrictEqual(vscode.languages.getDiagnostics(bUri), [], 'a clean task file has no diagnostics');
+  const edit = new vscode.WorkspaceEdit();
+  edit.insert(bUri, new vscode.Position(bEditor.document.lineCount, 0), '\n## B2 Typed\nstatus: nonsense\n');
+  assert.ok(await vscode.workspace.applyEdit(edit), 'the edit applies');
+  await waitFor('a Speclog diagnostic for the typed status', () => vscode.languages.getDiagnostics(bUri)
+    .some((d) => d.source === 'Speclog' && d.code === 'bad-status'));
+  await vscode.commands.executeCommand('workbench.action.files.revert');
+  await waitFor('the diagnostics to clear after the revert', () => vscode.languages.getDiagnostics(bUri).length === 0);
+  await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+  console.log('ok - format issues typed into a task file show as diagnostics');
   // The report tab covers the board, whose hidden webview stops taking messages: close it, show the board.
   const reportTabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.label === 'Speclog Report');
   await vscode.window.tabGroups.close(reportTabs);
