@@ -136,6 +136,13 @@ export class SpeclogHost implements vscode.Disposable {
     panel.webview.html = this.html(panel.webview, dist);
   }
 
+  /** Opens the panel with the item (repository path, id) selected in the current view. */
+  showItem(repoPath: string, id: string): void {
+    if (this.disposed) return;
+    this.open();
+    this.jump(repoPath, id);
+  }
+
   /** Rediscovers and rebuilds every repository; retries the git check if it failed. */
   refresh(): void {
     if (this.engine) this.engine.refresh();

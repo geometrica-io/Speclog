@@ -3,6 +3,14 @@
 All notable changes to Speclog are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- CodeLens in task files: above each item heading its status from git (Done with the closing commit and
+  date, On branch with the branch name, Unverified, or the item's status) and **Send to agent**. Click the
+  status to show the item in the Speclog panel. An item whose entry is not committed yet shows
+  *not committed yet*. Setting: `speclog.codeLens.enabled`.
+
 ## [0.1.3] - 2026-11-21 (pre-release)
 
 ### Added

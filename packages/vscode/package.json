@@ -167,6 +167,11 @@
           "minimum": 0,
           "markdownDescription": "%config.branchDays%"
         },
+        "speclog.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.codeLens.enabled%"
+        },
         "speclog.unverifiedDone": {
           "type": "string",
           "enum": [

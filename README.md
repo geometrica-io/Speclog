@@ -154,6 +154,15 @@ task files, manual `done` after the cutoff, uncommitted task changes, fetch fail
 The commit-msg hook exempts every format's task folders in every repository, so in a repository that
 does not use Backlog.md a commit touching only `backlog/` gets no hook warning but is listed here.
 
+## In the editor
+
+Opening a task file (any format) shows a CodeLens above each item heading with its status from git:
+**Done in `<commit>` on `<date>`** with the closing commit, **On branch `<name>`**, **Unverified**, or the
+item's other status. Click it to show the item in the Speclog panel; an item that can be sent also gets
+**Send to agent**. Speclog reads task files from git, not the working tree, so an item you have just added
+shows **not committed yet** until its file is committed. Turn the lenses off with
+`speclog.codeLens.enabled`.
+
 ## Send to agent
 
 Select an open item and click **Send to agent** in the property table header (or right-click the item
@@ -206,6 +215,7 @@ template unless it contains `{guards}`.
 | `speclog.fetch.intervalSeconds` | `300` | Seconds between two background fetches of a repository (minimum 30). |
 | `speclog.staleBranchDays` | `7` | A branch with unmerged task work older than this many days is listed under Attention (minimum 1). |
 | `speclog.branchDays` | `30` | Only unmerged branches with a commit in the last this many days are read; older branches add no items, show no On branch and no stale row. `0` reads all branches (slow with thousands of branches). Minimum 0. |
+| `speclog.codeLens.enabled` | `true` | Show each item's status from git (and Send to agent) above its heading in task files (see In the editor). |
 | `speclog.unverifiedDone` | `"unverified"` | How a hand-written "done" without a `Task:` commit is shown (see Statuses). |
 | `speclog.agent.target` | `"auto"` | Where Send to agent delivers the prompt: `auto`, `chat`, `terminal` or `clipboard` (see Send to agent). |
 | `speclog.agent.terminalCommand` | `["claude"]` | The `terminal` target's command: executable first (a name on `PATH` or an absolute path), then fixed arguments (for example `["claude", "--model", "opus"]`). Never split from a string. A per-machine setting (`machine-overridable`). |

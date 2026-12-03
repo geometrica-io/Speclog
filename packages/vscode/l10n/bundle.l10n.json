@@ -237,5 +237,17 @@
   "Report saved to {0}.": "Report saved to {0}.",
   "The report opened in your browser. Print it or save it as PDF there.": "The report opened in your browser. Print it or save it as PDF there.",
   "Speclog: the report could not be exported: {0}": "Speclog: the report could not be exported: {0}",
-  "The browser did not open the report. Open this file by hand: {0}": "The browser did not open the report. Open this file by hand: {0}"
+  "The browser did not open the report. Open this file by hand: {0}": "The browser did not open the report. Open this file by hand: {0}",
+  "Speclog: not committed yet": "Speclog: not committed yet",
+  "Speclog: Done in {0} on {1}": "Speclog: Done in {0} on {1}",
+  "Speclog: Done on {0} (task file history)": "Speclog: Done on {0} (task file history)",
+  "Speclog: Done (task file history)": "Speclog: Done (task file history)",
+  "Speclog: Done (from file)": "Speclog: Done (from file)",
+  "Speclog: Done (unverified, no closing commit)": "Speclog: Done (unverified, no closing commit)",
+  "Speclog: On branch {0}": "Speclog: On branch {0}",
+  "Speclog: On branch": "Speclog: On branch",
+  "Speclog: Unverified (done in the file, no closing commit)": "Speclog: Unverified (done in the file, no closing commit)",
+  "Speclog reads task files from git; this item shows its status once its file is committed.": "Speclog reads task files from git; this item shows its status once its file is committed.",
+  "{0} (click to show the item in Speclog)": "{0} (click to show the item in Speclog)",
+  "Show the item in Speclog": "Show the item in Speclog"
 }

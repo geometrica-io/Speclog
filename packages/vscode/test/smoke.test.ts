@@ -128,6 +128,20 @@ export async function run(): Promise<void> {
   await waitFor('the report webview script to send "ready"', () => api.reportWebviewReady());
   await waitFor('a report of both sample repositories', () => api.lastReportRepoCount() === 2);
   console.log('ok - speclog.openReport opens the report tab, its script runs under the CSP, both repositories are computed');
+
+  // CodeLens: status from git above each item heading; Send to agent only for an item that can be sent.
+  const betaDir = vscode.workspace.workspaceFolders!.map((f) => f.uri.fsPath).find((p) => path.basename(p).startsWith('beta'))!;
+  const lensTitles = async (file: string) => {
+    const uri = vscode.Uri.file(file);
+    await vscode.workspace.openTextDocument(uri);
+    const lenses = await vscode.commands.executeCommand<vscode.CodeLens[]>('vscode.executeCodeLensProvider', uri, 10);
+    return (lenses ?? []).map((l) => l.command?.title ?? '');
+  };
+  const alphaLens = await lensTitles(path.join(alphaDir, 'docs', 'tasks', 'a.md'));
+  assert.ok(alphaLens.length === 1 && /^Speclog: Done in [0-9a-f]{7} on \d{4}-\d{2}-\d{2}$/.test(alphaLens[0]), alphaLens.join(' | '));
+  const betaLens = await lensTitles(path.join(betaDir, 'docs', 'tasks', 'b.md'));
+  assert.deepStrictEqual(betaLens, ['Speclog: Not started', 'Send to agent']);
+  console.log('ok - CodeLens shows the git status of task items and Send to agent');
   // The report tab covers the board, whose hidden webview stops taking messages: close it, show the board.
   const reportTabs = vscode.window.tabGroups.all.flatMap((g) => g.tabs).filter((t) => t.label === 'Speclog Report');
   await vscode.window.tabGroups.close(reportTabs);
