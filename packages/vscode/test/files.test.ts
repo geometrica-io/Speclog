@@ -98,7 +98,8 @@ describe('repoForFile', () => {
 
 describe('locateFile', () => {
   it('finds a file reached through a symlinked folder in its real repository', () => {
-    const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sl-locate-')));
+    // Native, as discovery resolves repository paths (Windows: long names, not RUNNER~1).
+    const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sl-locate-')));
     try {
       const repo = path.join(base, 'repo');
       fs.mkdirSync(path.join(repo, 'docs', 'tasks'), { recursive: true });
