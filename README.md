@@ -168,6 +168,10 @@ you type, before the file is saved or committed. They are the issues the Attenti
 read here from the editor's text; a Backlog.md id that another task file already uses is only found by the
 scan. Turn them off with `speclog.diagnostics.enabled`.
 
+The status bar shows the repository of the active editor and its progress, the Attention count and the
+unverified items, for example `my-repo 12/30 · ⚠ 2`; click it to open the board. With no file of a
+scanned repository active it shows only `Speclog` and the Attention count.
+
 ## Send to agent
 
 Select an open item and click **Send to agent** in the property table header (or right-click the item

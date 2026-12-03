@@ -56,7 +56,8 @@ export async function run(): Promise<void> {
     .some((t) => t.label === 'Speclog' && t.input instanceof vscode.TabInputWebview));
   console.log('ok - speclog.open opens the panel');
 
-  await waitFor('status bar "Speclog: 1/2"', () => api.getStatusText().includes('Speclog: 1/2'));
+  // Two repositories and no file editor yet: no active repository, so no single total.
+  await waitFor('status bar "$(checklist) Speclog"', () => api.getStatusText().startsWith('$(checklist) Speclog'));
   console.log(`ok - status bar: ${api.getStatusText()}`);
 
   await waitFor('the webview script to send "ready"', () => api.webviewReady());
@@ -146,6 +147,8 @@ export async function run(): Promise<void> {
   // Diagnostics: a format issue typed into a task file shows as a warning before it is saved or committed.
   const bUri = vscode.Uri.file(path.join(betaDir, 'docs', 'tasks', 'b.md'));
   const bEditor = await vscode.window.showTextDocument(bUri);
+  await waitFor('the status bar to follow the editor to beta', () => /^\$\(checklist\) beta\S* 0\/1\b/.test(api.getStatusText()));
+  console.log(`ok - the status bar shows the active repository: ${api.getStatusText()}`);
   assert.deepStrictEqual(vscode.languages.getDiagnostics(bUri), [], 'a clean task file has no diagnostics');
   const edit = new vscode.WorkspaceEdit();
   edit.insert(bUri, new vscode.Position(bEditor.document.lineCount, 0), '\n## B2 Typed\nstatus: nonsense\n');

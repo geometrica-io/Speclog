@@ -128,13 +128,11 @@
   "Speclog: {0}": "Speclog: {0}",
   "Speclog: {0} cannot be sent to an agent: {1}": "Speclog: {0} cannot be sent to an agent: {1}",
   "Speclog: {0} could not be opened.": "Speclog: {0} could not be opened.",
-  "Speclog: {0} done of {1} in {2} repositories. Click to open.": "Speclog: {0} done of {1} in {2} repositories. Click to open.",
   "Speclog: {0} has no main branch to trust.": "Speclog: {0} has no main branch to trust.",
   "Speclog: {0} is empty; set the executable as its first entry. Nothing was sent.": "Speclog: {0} is empty; set the executable as its first entry. Nothing was sent.",
   "Speclog: {0} is outside the repository and was not opened.": "Speclog: {0} is outside the repository and was not opened.",
   "Speclog: {0} must be a list of strings, the executable first; nothing was sent.": "Speclog: {0} must be a list of strings, the executable first; nothing was sent.",
   "Speclog: {0} sets core.hooksPath ({1}); the hook was not installed. Add it to that hooks folder yourself.": "Speclog: {0} sets core.hooksPath ({1}); the hook was not installed. Add it to that hooks folder yourself.",
-  "Speclog: {0}/{1}": "Speclog: {0}/{1}",
   "Stale branches": "Stale branches",
   "Status": "Status",
   "Stop trusting the task files of which repository?": "Stop trusting the task files of which repository?",
@@ -249,5 +247,9 @@
   "Speclog: Unverified (done in the file, no closing commit)": "Speclog: Unverified (done in the file, no closing commit)",
   "Speclog reads task files from git; this item shows its status once its file is committed.": "Speclog reads task files from git; this item shows its status once its file is committed.",
   "{0} (click to show the item in Speclog)": "{0} (click to show the item in Speclog)",
-  "Show the item in Speclog": "Show the item in Speclog"
+  "Show the item in Speclog": "Show the item in Speclog",
+  "Speclog: {0} done of {1} in {2}.": "Speclog: {0} done of {1} in {2}.",
+  "Speclog: {0} done of {1} in {2} repositories.": "Speclog: {0} done of {1} in {2} repositories.",
+  "Attention: {0}": "Attention: {0}",
+  "Click to open the board.": "Click to open the board."
 }

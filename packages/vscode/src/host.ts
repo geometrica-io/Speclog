@@ -12,7 +12,7 @@ import {
   attentionToDto, branchSummary, filterFromDto, filterToDto, findNode, findRepoNode, itemDetails, keyOfItem, pathToKey,
   pruneOpenKeys, toTreeDto,
 } from './dto';
-import { clampLine, resolveInRepo } from './files';
+import { clampLine, repoForFile, resolveInRepo } from './files';
 import { FILTER_PRESETS } from './protocol';
 import type { DetailsDto, FilterPreset, HostToWebview, Status, WebviewToHost } from './protocol';
 import { SECTION, readEngineConfig } from './settings';
@@ -53,6 +53,8 @@ export class SpeclogHost implements vscode.Disposable {
   private tree: TreeNode | undefined;
   private fullTree: TreeNode | undefined;
   private readonly statusBar = new SpeclogStatusBar();
+  /** Path of the repository of the last active file editor, for the status bar; kept while the panel has focus. */
+  private activeRepo: string | undefined;
   private readonly subscriptions: vscode.Disposable[] = [];
   private starting: Promise<void> | undefined;
   private gitErrorShown = false;
@@ -78,7 +80,30 @@ export class SpeclogHost implements vscode.Disposable {
         if (e.affectsConfiguration(SECTION)) this.reconfigure();
       }),
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.reconfigure()),
+      vscode.window.onDidChangeActiveTextEditor((e) => {
+        if (e && this.followEditor(e)) this.updateStatusBar();
+      }),
     );
+  }
+
+  /** Takes the active repository from a file editor; true when it changed. */
+  private followEditor(e: vscode.TextEditor | undefined): boolean {
+    if (!e || e.document.uri.scheme !== 'file' || !this.state) return false;
+    const snaps = this.state.workspace.snapshots;
+    const repo = repoForFile(snaps.map((x) => x.repo.path), e.document.uri.fsPath)?.repoPath
+      // A single repository is the active one for files outside it too.
+      ?? (snaps.length === 1 ? snaps[0].repo.path : undefined);
+    if (repo === this.activeRepo) return false;
+    this.activeRepo = repo;
+    return true;
+  }
+
+  private updateStatusBar(): void {
+    const s = this.state;
+    if (!s) return;
+    if (this.activeRepo === undefined) this.followEditor(vscode.window.activeTextEditor);
+    if (this.activeRepo === undefined && s.workspace.snapshots.length === 1) this.activeRepo = s.workspace.snapshots[0].repo.path;
+    this.statusBar.update(summarize(s, this.activeRepo));
   }
 
   /** Checks git, then starts the engine. Missing or old git: one error notification, error status. */
@@ -249,7 +274,7 @@ export class SpeclogHost implements vscode.Disposable {
     if (this.disposed) return;
     this.state = s;
     if (!s.busy) this.settled = true;
-    this.statusBar.update(summarize(s));
+    this.updateStatusBar();
     if (this.settled) this.stateEmitter.fire(s);
     else if (s.engineError !== '') this.failEmitter.fire();
     if (!this.pendingTimer) this.pendingTimer = setTimeout(() => this.flushState(), COALESCE_MS);

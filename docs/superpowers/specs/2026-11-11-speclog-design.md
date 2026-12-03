@@ -160,7 +160,8 @@ only touches `backlog/` gets no hook warning but is listed in Attention.
 ## 5. Screen (v1)
 
 - **Speclog icon in the activity bar** → opens one webview panel in the editor area ("Speclog").
-  Summary in the status bar: `Speclog: 235/599 · ⚠ 1` (click opens the panel).
+  Summary in the status bar: the active editor's repository and its progress, `my-repo 235/599 · ⚠ 1`,
+  or `Speclog · ⚠ 1` with no active repository (click opens the panel).
 - Panel layout identical to PM's approved screen: top bar (View combobox, search, Filter, summary,
   Attention button), tree on the left (branch rows show `done / total`, item rows show ID · title ·
   right-aligned colored status pill), property table on the right (groups: Item, Description, Source and

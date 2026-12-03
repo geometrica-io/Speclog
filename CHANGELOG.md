@@ -13,6 +13,10 @@ All notable changes to Speclog are documented here. The format follows
 - Format issues of task files (bad status, duplicate id, unknown field, ...) show as warnings in the
   editor while you type. Setting: `speclog.diagnostics.enabled`.
 
+### Changed
+- The status bar shows the active editor's repository and its progress (`my-repo 12/30 · ⚠ 2`) instead of
+  one total over every repository; the Attention count stays, and a click still opens the board.
+
 ## [0.1.3] - 2026-11-21 (pre-release)
 
 ### Added
