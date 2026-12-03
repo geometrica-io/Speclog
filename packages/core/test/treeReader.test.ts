@@ -42,12 +42,13 @@ async function stage(r: TestRepo, mode: string, relPath: string, content: string
 
 /** `git ls-tree -r --name-only` of ref under specs, blobs only (a submodule is not a file). */
 async function lsTreeNames(r: TestRepo, ref: string, specs: string[]): Promise<string[]> {
-  const g = await r.git(['-c', 'core.quotepath=false', 'ls-tree', '-r', '-z', '--name-only', '--end-of-options', ref, ...specs]);
+  // Plain "<mode> <type> <oid>\t<path>" records: ls-tree --format needs git 2.36.
+  const g = await r.git(['-c', 'core.quotepath=false', 'ls-tree', '-r', '-z', '--end-of-options', ref, ...specs]);
   expect(g.code).toBe(0);
-  const types = await r.git(['ls-tree', '-r', '-z', '--format=%(objecttype)', '--end-of-options', ref, ...specs]);
-  expect(types.code).toBe(0);
-  const t = types.out.split('\0');
-  return g.out.split('\0').filter((s, i) => s !== '' && t[i] === 'blob');
+  return g.out.split('\0').filter((s) => s !== '').flatMap((rec) => {
+    const tab = rec.indexOf('\t');
+    return rec.slice(0, tab).split(' ')[1] === 'blob' ? [rec.slice(tab + 1)] : [];
+  });
 }
 
 describe('TreeReader', () => {
