@@ -86,13 +86,10 @@ export class SpeclogHost implements vscode.Disposable {
     );
   }
 
-  /** Takes the active repository from a file editor; true when it changed. */
+  /** Takes the active repository from a file editor (undefined for a file outside every repository); true when it changed. */
   private followEditor(e: vscode.TextEditor | undefined): boolean {
     if (!e || e.document.uri.scheme !== 'file' || !this.state) return false;
-    const snaps = this.state.workspace.snapshots;
-    const repo = repoForFile(snaps.map((x) => x.repo.path), e.document.uri.fsPath)?.repoPath
-      // A single repository is the active one for files outside it too.
-      ?? (snaps.length === 1 ? snaps[0].repo.path : undefined);
+    const repo = repoForFile(this.state.workspace.snapshots.map((x) => x.repo.path), e.document.uri.fsPath)?.repoPath;
     if (repo === this.activeRepo) return false;
     this.activeRepo = repo;
     return true;
@@ -102,8 +99,11 @@ export class SpeclogHost implements vscode.Disposable {
     const s = this.state;
     if (!s) return;
     if (this.activeRepo === undefined) this.followEditor(vscode.window.activeTextEditor);
-    if (this.activeRepo === undefined && s.workspace.snapshots.length === 1) this.activeRepo = s.workspace.snapshots[0].repo.path;
-    this.statusBar.update(summarize(s, this.activeRepo));
+    // A single repository is the active one when no file editor names one. Not stored: during the first
+    // scan the workspace grows one repository at a time.
+    const snaps = s.workspace.snapshots;
+    const active = this.activeRepo ?? (snaps.length === 1 ? snaps[0].repo.path : undefined);
+    this.statusBar.update(summarize(s, active));
   }
 
   /** Checks git, then starts the engine. Missing or old git: one error notification, error status. */
