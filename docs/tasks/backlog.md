@@ -23,3 +23,8 @@ note: "timed out waiting for the agent command to write arg.txt" failed once and
 status: bug
 size: S
 note: On GitHub's Windows runner git is Git's cmd\git.exe launcher; the test killed only its pid, so the real git kept answering and no read failed (red since 2026-11-18).
+
+## FIX.5 Evidence fails on git 2.43: git grep rejects --end-of-options
+status: bug
+size: S
+note: Older git grep (2.43, Ubuntu 24.04's) fails with "unable to resolve revision: --end-of-options", so every repository with an evidence field showed a git error. CI runners carry a newer git; add a CI job with the git distributions ship.
