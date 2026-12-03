@@ -1,7 +1,9 @@
 // openFile: only paths that stay inside the repository are opened.
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
-import { clampLine, expandRoots, repoForFile, resolveInRepo } from '../src/files';
+import { clampLine, expandRoots, locateFile, repoForFile, resolveInRepo } from '../src/files';
 
 const root = path.resolve('/work/repo');
 
@@ -91,5 +93,28 @@ describe('repoForFile', () => {
     expect(repoForFile(['C:\\w\\a'], 'c:\\w\\a\\docs\\tasks\\x.md', path.win32))
       .toEqual({ repoPath: 'C:\\w\\a', rel: 'docs/tasks/x.md' });
     expect(repoForFile(['C:\\w\\a'], 'D:\\w\\a\\x.md', path.win32)).toBeUndefined();
+  });
+});
+
+describe('locateFile', () => {
+  it('finds a file reached through a symlinked folder in its real repository', () => {
+    const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sl-locate-')));
+    try {
+      const repo = path.join(base, 'repo');
+      fs.mkdirSync(path.join(repo, 'docs', 'tasks'), { recursive: true });
+      fs.writeFileSync(path.join(repo, 'docs', 'tasks', 'a.md'), '# A\n');
+      const link = path.join(base, 'link');
+      try {
+        fs.symlinkSync(repo, link, 'junction');
+      } catch {
+        return; // no symlinks here (Windows without the privilege)
+      }
+      expect(locateFile([repo], path.join(link, 'docs', 'tasks', 'a.md'))).toEqual({ repoPath: repo, rel: 'docs/tasks/a.md' });
+      // A file not saved yet: its folder is resolved.
+      expect(locateFile([repo], path.join(link, 'docs', 'tasks', 'new.md'))).toEqual({ repoPath: repo, rel: 'docs/tasks/new.md' });
+      expect(locateFile([repo], path.join(base, 'elsewhere.md'))).toBeUndefined();
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
   });
 });

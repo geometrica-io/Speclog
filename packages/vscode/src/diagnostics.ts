@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as vscode from 'vscode';
 import { contextPathsFor, isContextFile, issuesInText } from '@speclog/core';
 import type { SourceFile } from '@speclog/core';
-import { repoForFile, resolveInRepo } from './files';
+import { locateFile, resolveInRepo } from './files';
 import type { SpeclogHost } from './host';
 import { SECTION } from './settings';
 import { issueKindLabel } from './strings';
@@ -64,7 +64,7 @@ export class TaskDiagnostics implements vscode.Disposable {
   private locate(doc: vscode.TextDocument): { repoPath: string; rel: string } | undefined {
     if (doc.uri.scheme !== 'file') return undefined;
     const ws = this.host.currentState()?.workspace;
-    return ws ? repoForFile(ws.snapshots.map((s) => s.repo.path), doc.uri.fsPath) : undefined;
+    return ws ? locateFile(ws.snapshots.map((s) => s.repo.path), doc.uri.fsPath) : undefined;
   }
 
   private update(doc: vscode.TextDocument): void {

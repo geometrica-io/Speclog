@@ -12,7 +12,7 @@ import {
   attentionToDto, branchSummary, filterFromDto, filterToDto, findNode, findRepoNode, itemDetails, keyOfItem, pathToKey,
   pruneOpenKeys, toTreeDto,
 } from './dto';
-import { clampLine, repoForFile, resolveInRepo } from './files';
+import { clampLine, locateFile, resolveInRepo } from './files';
 import { FILTER_PRESETS } from './protocol';
 import type { DetailsDto, FilterPreset, HostToWebview, Status, WebviewToHost } from './protocol';
 import { SECTION, readEngineConfig } from './settings';
@@ -89,7 +89,7 @@ export class SpeclogHost implements vscode.Disposable {
   /** Takes the active repository from a file editor (undefined for a file outside every repository); true when it changed. */
   private followEditor(e: vscode.TextEditor | undefined): boolean {
     if (!e || e.document.uri.scheme !== 'file' || !this.state) return false;
-    const repo = repoForFile(this.state.workspace.snapshots.map((x) => x.repo.path), e.document.uri.fsPath)?.repoPath;
+    const repo = locateFile(this.state.workspace.snapshots.map((x) => x.repo.path), e.document.uri.fsPath)?.repoPath;
     if (repo === this.activeRepo) return false;
     this.activeRepo = repo;
     return true;

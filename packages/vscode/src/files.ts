@@ -1,4 +1,5 @@
 // Path checks for files the webview asks to open. Pure Node (no `vscode`), unit-tested with vitest.
+import * as fs from 'fs';
 import * as path from 'path';
 
 /** Absolute in POSIX or Windows terms: "/x", "\x", "C:\x", "C:x", "\\server\share". */
@@ -61,4 +62,26 @@ export function repoForFile(repoPaths: readonly string[], file: string,
     if (!best || repoPath.length > best.repoPath.length) best = { repoPath, rel: rel.split(pathApi.sep).join('/') };
   }
   return best;
+}
+
+/** The real path of file (symlinks and Windows short names resolved), else of its folder; file itself when neither exists. */
+export function realPathOf(file: string, pathApi: path.PlatformPath = path): string {
+  try {
+    return fs.realpathSync.native(file);
+  } catch {
+    try {
+      return pathApi.join(fs.realpathSync.native(pathApi.dirname(file)), pathApi.basename(file));
+    } catch {
+      return file;
+    }
+  }
+}
+
+/**
+ * repoForFile for an editor's file: repository paths are real paths (discovery resolves them), an
+ * editor's path need not be (macOS /var -> /private/var, Windows short names), so the file's real path is
+ * tried when its own path is in no repository.
+ */
+export function locateFile(repoPaths: readonly string[], file: string): { repoPath: string; rel: string } | undefined {
+  return repoForFile(repoPaths, file) ?? repoForFile(repoPaths, realPathOf(file));
 }

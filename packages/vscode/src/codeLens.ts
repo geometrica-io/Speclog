@@ -7,7 +7,7 @@ import {
   sourceBranch,
 } from '@speclog/core';
 import { keyOfItem } from './dto';
-import { repoForFile } from './files';
+import { locateFile } from './files';
 import type { SpeclogHost } from './host';
 import { SECTION } from './settings';
 
@@ -78,7 +78,7 @@ export class TaskCodeLensProvider implements vscode.CodeLensProvider, vscode.Dis
     if (doc.uri.scheme !== 'file' || vscode.workspace.getConfiguration(SECTION).get<boolean>('codeLens.enabled') === false) return [];
     const ws = this.host.currentState()?.workspace;
     if (!ws) return [];
-    const where = repoForFile(ws.snapshots.map((s) => s.repo.path), doc.uri.fsPath);
+    const where = locateFile(ws.snapshots.map((s) => s.repo.path), doc.uri.fsPath);
     if (!where || !isTaskFile(where.rel)) return [];
     const lenses: vscode.CodeLens[] = [];
     for (const e of editorItems(ws, where.repoPath, where.rel, doc.getText())) {
